@@ -172,4 +172,30 @@ The `reports/` directory contains HTML reports generated during automated testin
 
 ## Troubleshooting
 
-**Application is not opening:
+**Application is not opening:**
+
+Verify that the FastAPI server is running on port 8000.
+
+**Playwright browser error:**
+
+```bash
+python -m playwright install chromium
+```
+
+**Missing Python dependencies:**
+
+```bash
+python -m pip install -r requirements.txt
+```
+
+**No tests discovered:**
+
+Ensure test files use the `test_` naming convention and test functions begin with `test_`.
+
+## Author
+
+Developed as part of the FrugalTesting Assignment.
+
+---
+
+**Project Status:** Automated testing project with UI, API, and visual testing components.
