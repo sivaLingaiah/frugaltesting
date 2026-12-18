@@ -1,0 +1,163 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Frugal Testing Store</title>
+
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            margin: 40px;
+            background: #f5f5f5;
+        }
+
+        .container {
+            max-width: 650px;
+            margin: auto;
+            background: white;
+            padding: 25px;
+            border-radius: 12px;
+        }
+
+        .skeleton {
+            height: 100px;
+            background: #ddd;
+            border-radius: 8px;
+            margin: 15px 0;
+            animation: pulse 1s infinite alternate;
+        }
+
+        @keyframes pulse {
+            from { opacity: 0.5; }
+            to { opacity: 1; }
+        }
+
+        button {
+            padding: 10px 15px;
+            margin: 5px;
+            cursor: pointer;
+        }
+
+        .selected {
+            background: #bde5c8;
+        }
+
+        #error {
+            color: red;
+            margin-top: 15px;
+        }
+    </style>
+</head>
+
+<body>
+<div class="container">
+    <h1>Frugal Testing Store</h1>
+
+    <section id="products" aria-busy="true">
+        <div id="skeleton" class="skeleton"></div>
+        <p>Loading products...</p>
+    </section>
+
+    <section id="product" hidden>
+        <h2 id="product-name">Product</h2>
+        <p>Price: ₹999</p>
+
+        <h3>Select Size</h3>
+
+        <button class="size" data-size="M">M</button>
+        <button class="size" data-size="L">L</button>
+        <button class="size" data-size="XL">XL</button>
+
+        <p id="selected-size">No size selected</p>
+
+        <button id="add-cart">Add to Cart</button>
+    </section>
+
+    <section id="cart" hidden>
+        <h2>Your Cart</h2>
+        <p id="cart-details"></p>
+        <button id="update-cart">Update Quantity</button>
+        <p id="cart-status"></p>
+    </section>
+
+    <p id="error" role="alert"></p>
+</div>
+
+<script>
+    const products = document.getElementById("products");
+    const product = document.getElementById("product");
+    const cart = document.getElementById("cart");
+
+    let selectedSize = null;
+
+    async function loadProducts() {
+        products.setAttribute("aria-busy", "true");
+
+        try {
+            const response = await fetch("/api/products");
+            const data = await response.json();
+
+            document.getElementById("product-name").textContent =
+                data.name;
+
+            products.innerHTML = "";
+            products.setAttribute("aria-busy", "false");
+
+            product.hidden = false;
+
+        } catch (error) {
+            document.getElementById("error").textContent =
+                "Unable to load products";
+            products.setAttribute("aria-busy", "false");
+        }
+    }
+
+    document.querySelectorAll(".size").forEach(button => {
+        button.addEventListener("click", () => {
+            selectedSize = button.dataset.size;
+
+            document.querySelectorAll(".size").forEach(item =>
+                item.classList.remove("selected")
+            );
+
+            button.classList.add("selected");
+
+            document.getElementById("selected-size").textContent =
+                "Selected: " + selectedSize;
+        });
+    });
+
+    document.getElementById("add-cart").addEventListener("click", () => {
+        if (!selectedSize) {
+            document.getElementById("error").textContent =
+                "Please select a size first";
+            return;
+        }
+
+        cart.hidden = false;
+
+        document.getElementById("cart-details").textContent =
+            "Product: T-Shirt | Size: " + selectedSize + " | Quantity: 1";
+    });
+
+    document.getElementById("update-cart").addEventListener("click",
+        async () => {
+            const response = await fetch("/api/cart/quantity", {
+                method: "POST",
+                headers: {"Content-Type": "application/json"},
+                body: JSON.stringify({quantity: 2})
+            });
+
+            const data = await response.json();
+
+            document.getElementById("cart-status").textContent =
+                "Server returned quantity: " + data.quantity;
+        }
+    );
+
+    loadProducts();
+</script>
+</body>
+</html>
